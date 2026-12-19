@@ -328,4 +328,62 @@
       const box = document.getElementById('saved-list');
       const s = getSaved();
       if (!s.length) {
-        box.innerHTML = `<p class="text-xs text-slate-4
+        box.innerHTML = `<p class="text-xs text-slate-400">Nenhum item salvo ainda.</p>`;
+        return;
+      }
+      box.innerHTML = s.map(item => `
+        <button onclick="openItem('${item.nome.replace(/'/g, "\\'")}')" class="w-full bg-slate-50 rounded-2xl p-3 flex items-center justify-between text-left">
+          <span class="text-sm font-bold text-slate-800">${item.nome}</span>
+          <span class="text-[11px] font-semibold text-emerald-700">Abrir →</span>
+        </button>
+      `).join('');
+    }
+
+    document.getElementById('radar-btn').onclick = () => {
+      const items = [1,2,3].map(i => document.getElementById(`radar-${i}`).value.trim()).filter(Boolean);
+      const out = document.getElementById('radar-result');
+      if (items.length < 2) {
+        out.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900';
+        out.textContent = 'Digite pelo menos 2 itens para analisar.';
+        return;
+      }
+      out.className = 'bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-1.5';
+      out.innerHTML = `<p class="text-xs font-bold text-emerald-900">✅ Consulta preparada: ${items.join(' + ')}</p><p class="text-xs text-emerald-800">Consulte sempre um profissional de saúde antes de combinar medicamentos e fitoterápicos.</p>`;
+    };
+
+    document.querySelectorAll('.cat-btn').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.cat-btn').forEach(b => b.className = 'cat-btn py-2 rounded-xl text-xs font-bold text-slate-500');
+        btn.className = 'cat-btn active py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800';
+        state.cat = btn.dataset.cat;
+        state.letter = 'Todas';
+        renderLetters(); renderList();
+      };
+    });
+
+    const searchInput = document.getElementById('search-input');
+    const clearBtn = document.getElementById('clear-search');
+    searchInput.oninput = (e) => {
+      state.query = e.target.value;
+      clearBtn.classList.toggle('hidden', !state.query);
+      renderList();
+    };
+    clearBtn.onclick = () => { searchInput.value = ''; state.query = ''; clearBtn.classList.add('hidden'); renderList(); };
+    document.getElementById('free-search-btn').onclick = () => openItem(state.query.trim());
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.dataset.nav;
+        ['az','radar','salvos'].forEach(v => document.getElementById(`view-${v}`).classList.toggle('hidden', v !== target));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('text-emerald-700', b.dataset.nav === target));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('text-slate-400', b.dataset.nav !== target));
+        if (target === 'salvos') renderSaved();
+      };
+    });
+
+    renderLetters();
+    renderList();
+    renderSaved();
+  </script>
+</body>
+</html>
