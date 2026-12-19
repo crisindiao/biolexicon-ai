@@ -255,7 +255,6 @@
       let badge = 'Base Oficial';
       let badgeClass = 'bg-emerald-100 text-emerald-800';
 
-      // 1) Tenta buscar no Supabase
       try {
         const row = await fetchFromSupabase(nome);
         if (row && row.ficha_json) {
@@ -265,7 +264,6 @@
         }
       } catch (e) {}
 
-      // 2) Se não está no Supabase, gera com a IA real (/api/gemini) e salva no Supabase
       if (!data) {
         try {
           const aiData = await fetchFromAI(nome, state.cat);
@@ -279,7 +277,6 @@
         } catch (e) {}
       }
 
-      // 3) Se estiver sem internet ou a IA indisponível, usa cache local
       if (!data) {
         const cached = getCache()[nome.toLowerCase()];
         if (cached) {
@@ -325,3 +322,10 @@
       const u = new SpeechSynthesisUtterance(`${state.currentItem.nome}. ${state.currentItem.para_que_serve}. Alerta: ${state.currentItem.alerta_seguranca}`);
       u.lang = 'pt-BR';
       window.speechSynthesis.speak(u);
+    };
+
+    function renderSaved() {
+      const box = document.getElementById('saved-list');
+      const s = getSaved();
+      if (!s.length) {
+        box.innerHTML = `<p class="text-xs text-slate-4
